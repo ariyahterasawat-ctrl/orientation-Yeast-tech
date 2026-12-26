@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ปฐมนิเทศ IDM 3423</title>
+<meta name="claude:search" content="A narrated slide-by-slide course orientation lesson in Thai for the course Yeast and Yeast Technology. Students play the voice-over, step through its slides, read a synchronized transcript and jump between sections from a side index. Looks like a lecture video player with a slide stage, playback controls and a progress bar; also called an on-demand lesson or course introduction video.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: orientation player — slide stage + controls + live transcript, chapter index in a side rail (drawer on phones) */
+:root{
+  --bg:#eef0f6; --surface:#f8f9fc; --raise:#ffffff; --fg:#1f2347; --muted:#5b6075; --line:#d6d9ea;
+  --accent:#3f458d; --accent-ink:#ffffff; --accent-soft:#e4e6f4; --brown:#c2407e; --hl:#fde3ef; --hl-fg:#4a1530;
+  --display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14162a; --surface:#1b1e36; --raise:#232744; --fg:#e8e9f5; --muted:#a3a6c4; --line:#33375a;
+  --accent:#a9adf0; --accent-ink:#14162a; --accent-soft:#2c3060; --brown:#f59ac4; --hl:#4b1f37; --hl-fg:#ffe1ef; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14162a; --surface:#1b1e36; --raise:#232744; --fg:#e8e9f5; --muted:#a3a6c4; --line:#33375a;
+  --accent:#a9adf0; --accent-ink:#14162a; --accent-soft:#2c3060; --brown:#f59ac4; --hl:#4b1f37; --hl-fg:#ffe1ef; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100%}
+/* side rail */
+.rail{background:var(--surface);border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;min-width:0}
+.rail-head{padding:20px 18px 14px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rail-head h1{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.3;margin:4px 0 10px;text-wrap:balance;color:var(--fg)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.toc{overflow-y:auto;padding:8px 8px 24px;flex:1}
+.sec{font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--brown);padding:14px 10px 4px}
+.toc button{display:grid;grid-template-columns:30px 1fr 14px;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;font-size:13.5px;line-height:1.35;color:var(--fg)}
+.toc button:hover{background:var(--bg)}
+.toc button .n{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc button .ck{width:8px;height:8px;border-radius:50%;justify-self:end}
+.toc button.seen .ck{background:var(--accent);opacity:.55}
+.toc button[aria-current="true"]{background:var(--accent-soft)}
+.toc button[aria-current="true"] .n{color:var(--accent)}
+
+/* main */
+.main{padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;align-items:center}
+.col{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.crumb{min-width:0}
+.crumb .eyebrow{display:block}
+.crumb h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0;line-height:1.3;text-wrap:balance}
+.ib.menu-btn{display:none}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:var(--raise);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(20,24,60,.10);border:1px solid var(--line)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.stage .tap{position:absolute;top:0;bottom:0;width:22%;background:none;border:0;cursor:pointer}
+.stage .tap.l{left:0}.stage .tap.r{right:0}
+
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raise);cursor:pointer;font-size:14px}
+.ib:hover{border-color:var(--accent)}
+.ib:disabled{opacity:.4;cursor:default}
+.ib svg{width:18px;height:18px;fill:currentColor}
+.play{white-space:nowrap;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:120px;font-weight:600}
+.play:hover{filter:brightness(1.05)}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);padding:0 6px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+.opt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.opt select{height:34px;border-radius:7px;border:1px solid var(--line);background:var(--raise);color:var(--fg);font:inherit;font-size:13px;padding:0 6px}
+.opt input{accent-color:var(--accent);width:16px;height:16px}
+
+.notice{font-size:13.5px;border-radius:8px;padding:10px 12px;background:var(--accent-soft);color:var(--fg)}
+.notice b{color:var(--accent)}
+
+.transcript{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+.transcript h3{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.transcript p{margin:0;font-size:16px;line-height:1.85;max-width:72ch}
+.transcript .ch{border-radius:4px;padding:1px 0;transition:background .2s}
+.transcript .ch.on{background:var(--hl);color:var(--hl-fg)}
+.transcript .ch.done{color:var(--muted)}
+.keys{font-size:12.5px;color:var(--muted)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--raise)}
+
+.scrim{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);height:100%;z-index:30;transform:translateX(-102%);transition:transform .25s;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px)}
+  .rail.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+  .ib.menu-btn{display:inline-flex}
+  .crumb h2{font-size:18px}
+  .play{min-width:0;flex:1}
+  .spacer{display:none}
+  .opts{width:100%;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  .transcript{padding:14px 16px}
+  .transcript p{font-size:15.5px}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.stage video{position:absolute;background:#000}
+.stage video.full{inset:0;width:100%;height:100%;object-fit:contain}
+.stage video.pip{right:2.5%;bottom:3.5%;width:24%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:2}
+.cliplink{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.cliplink svg{width:20px;height:20px}
+.cliplink[hidden],.stage video[hidden]{display:none}
+</style>
+</head><body>
+<div class="app" id="v-lecture">
+  <aside class="rail" id="rail" aria-label="สารบัญ">
+    <div class="rail-head">
+      <span class="eyebrow">IDM 3423 · ปฐมนิเทศรายวิชา</span>
+      <h1>ปฐมนิเทศรายวิชา ยีสต์และเทคโนโลยีของยีสต์</h1>
+      <div class="prog"><div class="bar"><i id="progbar"></i></div><span id="progtxt">0/16</span></div>
+    </div>
+    <nav class="toc" id="toc"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="col">
+      <div class="topbar">
+        <button class="ib menu-btn" id="menuBtn" aria-label="เปิดสารบัญ"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>สารบัญ</button>
+        <div class="crumb"><span class="eyebrow" id="secName"></span><h2 id="slideTitle"></h2></div>
+      </div>
+
+      <div class="stage">
+        <img id="slideImg" alt="">
+        <video id="slideVid" playsinline preload="metadata" hidden></video>
+        <button class="tap l" id="tapPrev" aria-label="สไลด์ก่อนหน้า"></button>
+        <button class="tap r" id="tapNext" aria-label="สไลด์ถัดไป"></button>
+      </div>
+
+      <div class="controls">
+        <button class="ib" id="prevBtn" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+        <button class="ib play" id="playBtn"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z"/></svg><span id="playTxt">ฟังคำบรรยาย</span></button>
+        <button class="ib" id="nextBtn" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+        <button class="ib" id="replayBtn" aria-label="ฟังสไลด์นี้ใหม่"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+        <span class="count" id="count">1 / 16</span>
+        <span class="spacer"></span>
+        <div class="opts">
+          <label class="opt" for="rate">ความเร็ว
+            <select id="rate"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option></select>
+          </label>
+          <label class="opt" for="auto"><input type="checkbox" id="auto" checked> เล่นสไลด์ถัดไปอัตโนมัติ</label>
+        </div>
+      </div>
+
+      <a class="cliplink" id="clipLink" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M10 8v8l6-4zM4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="clipTxt">ดูคลิปประกอบ</span></a>
+      <div class="notice" id="voiceNote" hidden></div>
+
+      <section class="transcript" aria-live="off">
+        <h3><span>คำบรรยาย</span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> เปลี่ยนสไลด์ · <kbd>Space</kbd> เล่น/หยุด</span></h3>
+        <p id="tx"></p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+const SLIDES = [{"title": "ยินดีต้อนรับสู่รายวิชา", "section": "เปิดรายวิชา", "text": "สวัสดี นักศึกษาชั้นปีที่สามทุกคน ยินดีต้อนรับสู่รายวิชา ยีสต์และเทคโนโลยีของยีสต์ รหัสวิชา ไอดีเอ็ม สามสี่สองสาม ภาคเรียนที่สอง ปีการศึกษา สองห้าหกเก้า วีดิทัศน์นี้คือการปฐมนิเทศรายวิชา ใช้เวลาประมาณสิบเอ็ดนาที เราจะคุยกันว่า วิชานี้เรียนอะไร นักศึกษาต้องทำอะไรได้เมื่อเรียนจบ จะเรียนกันอย่างไร และจะวัดผลอย่างไร ระหว่างดู นักศึกษาสามารถหยุด และย้อนฟังซ้ำได้ทุกเมื่อ แนะนำให้เปิดเอกสาร มคอ สาม ของรายวิชาไว้ข้าง ๆ แล้วดูไปพร้อมกันนะ", "video": "videos/s-01.mp4", "videoMode": "pip"}, {"title": "รู้จักผู้สอนและช่องทางติดต่อ", "section": "เปิดรายวิชา", "text": "อาจารย์ชื่อ ดอกเตอร์ อริย ธีระสวัสดิ์ เป็นอาจารย์ผู้รับผิดชอบรายวิชา และเป็นผู้สอนตลอดภาคเรียน จบปริญญาเอกด้านชีววิทยาศาสตร์ และเคยทำงานเป็นหัวหน้าทีมหมัก ขยายขนาดการผลิตในภาคอุตสาหกรรมมาก่อน ปัจจุบันทำวิจัยด้านจุลินทรีย์ชายฝั่ง ที่ห้องปฏิบัติการ โคบลัค แล็บ นักศึกษาติดต่ออาจารย์ได้หลายช่องทาง ห้องทำงานอยู่ที่ห้องสองหกห้าศูนย์หก อาคารยี่สิบหก อีเมลอยู่บนสไลด์ สื่อการสอน งานที่มอบหมาย และประกาศต่าง ๆ จะอยู่บนแพลตฟอร์ม เอสเอสอาร์ยู ดีแอลพี และอาจารย์จัดเวลาให้คำปรึกษาอย่างน้อยหนึ่งชั่วโมงต่อสัปดาห์ ขอให้นัดล่วงหน้า ส่วนห้องเรียนของเราคือห้องสองหกห้าศูนย์เจ็ด อาคารเดียวกัน"}, {"title": "ทำไมต้องรู้จักยีสต์", "section": "เปิดรายวิชา", "text": "ก่อนเริ่ม ลองคิดดูว่า วันนี้นักศึกษาได้สัมผัสผลงานของยีสต์ไปแล้วกี่อย่าง ในอาหาร ยีสต์ทำให้ขนมปังฟู อยู่เบื้องหลังซีอิ๊ว และสารสกัดยีสต์ที่ให้รสอูมามิ ในเครื่องดื่ม ยีสต์คือผู้ผลิตเบียร์ ไวน์ สาโท ไปจนถึงคราฟต์เบียร์ไทยที่กำลังเติบโต ยีสต์ยังผลิตเอทานอลเป็นเชื้อเพลิงชีวภาพ และใช้เป็นโปรตีนเซลล์เดียว หรือโพรไบโอติกในอาหารสัตว์ และในเทคโนโลยีชีวภาพสมัยใหม่ ยีสต์คือโรงงานผลิตโปรตีนรีคอมบิแนนท์ วัคซีน และเอนไซม์ รวมถึงเทคโนโลยีที่เรียกว่า พรีซิชั่น เฟอร์เมนเทชั่น นักจุลชีววิทยาที่เข้าใจยีสต์ จึงมีที่ทำงานรออยู่ในอุตสาหกรรมเหล่านี้ทั้งหมด"}, {"title": "ภาพรวมรายวิชา", "section": "เปิดรายวิชา", "text": "เนื้อหาของวิชานี้ เดินทางจากเซลล์ไปสู่อุตสาหกรรม เริ่มจากชีววิทยาของยีสต์ คือ สัณฐานวิทยา สรีรวิทยา อนุกรมวิธาน และพันธุศาสตร์ ต่อด้วยเทคนิคการแยกเชื้อ การจำแนก การเก็บรักษา และการปรับปรุงสายพันธุ์ จากนั้นเข้าสู่เทคโนโลยีการหมัก ปัจจัยที่มีผลต่อการเจริญ และการผลิตเซลล์กับเมแทบอไลต์ แล้วจบที่การประยุกต์ใช้จริง ด้านภาระงาน วิชานี้เป็นวิชาบรรยาย สามหน่วยกิต เรียนในห้องสามชั่วโมงต่อสัปดาห์ และคาดหวังให้ศึกษาด้วยตนเองอีกหกชั่วโมงต่อสัปดาห์ ตลอดสิบเจ็ดสัปดาห์ ซึ่งรวมสัปดาห์สอบกลางภาคและปลายภาคแล้ว ตัวเลขหกชั่วโมงนี้สำคัญ เพราะการเรียนในห้องอย่างเดียว ไม่พอสำหรับวิชานี้"}, {"title": "เรียนแบบ OBE", "section": "ผลลัพธ์การเรียนรู้", "text": "หลักสูตรจุลชีววิทยาของเรา ออกแบบตามเกณฑ์ เอยูเอ็น คิวเอ และใช้แนวคิด โอบีอี หรือการศึกษาที่ยึดผลลัพธ์เป็นตัวตั้ง หลักคิดง่าย ๆ คือ เริ่มจากผลลัพธ์ระดับหลักสูตร หรือ พีแอลโอ ว่าบัณฑิตต้องทำอะไรได้ แล้วแตกลงมาเป็นผลลัพธ์ระดับรายวิชา หรือ ซีแอลโอ จากนั้นจึงออกแบบกิจกรรมการเรียนรู้ ที่ฝึกให้ทำได้จริง และออกแบบการประเมิน ที่วัดได้ว่าบรรลุหรือยัง ทั้งสี่ส่วนนี้ต้องสอดคล้องกัน เราเรียกว่า คอนสตรัคทีฟ อะไลน์เมนต์ ดังนั้น ทุกครั้งที่ได้รับงาน ขอให้นักศึกษาถามตัวเองว่า งานนี้ฝึกซีแอลโอข้อไหน และจะถูกประเมินด้วยเกณฑ์อะไร ถ้าตอบได้ นักศึกษาจะทำงานได้ตรงเป้ามากขึ้น"}, {"title": "ผลลัพธ์การเรียนรู้ระดับรายวิชา", "section": "ผลลัพธ์การเรียนรู้", "text": "วิชานี้มีผลลัพธ์การเรียนรู้สามข้อ ซีแอลโอหนึ่ง อธิบายและเปรียบเทียบองค์ความรู้พื้นฐานของยีสต์ได้ อยู่ในระดับความเข้าใจ ตามบลูม ครอบคลุมด้านความรู้และทักษะทางปัญญา ซีแอลโอสอง วิเคราะห์และอธิบายความสำคัญของยีสต์ในมิติต่าง ๆ ได้ ครอบคลุมความรู้ และความใฝ่รู้ที่เชื่อมโยงความรู้กับสถานการณ์จริง ซีแอลโอสาม สังเคราะห์และนำเสนอข้อมูลเกี่ยวกับบทบาทของยีสต์ในระดับอุตสาหกรรมได้อย่างมีเหตุผล อยู่ในระดับการประยุกต์ใช้ ครอบคลุมทักษะ จริยธรรม และทักษะดิจิทัล สังเกตว่าคำกริยาในแต่ละข้อ คือสิ่งที่จะถูกประเมิน ไม่ใช่แค่จำได้ แต่ต้องอธิบาย วิเคราะห์ และนำเสนอได้"}, {"title": "ความเชื่อมโยงกับ PLO", "section": "ผลลัพธ์การเรียนรู้", "text": "ตารางนี้แสดงว่า วิชานี้ส่งต่อไปยังผลลัพธ์ของหลักสูตรอย่างไร ซีแอลโอทั้งสามข้อ สนับสนุนพีแอลโอหนึ่ง ซึ่งเป็นผลลัพธ์ด้านความรู้ทางจุลชีววิทยา และซีแอลโอหนึ่ง ยังสนับสนุนพีแอลโอสามด้วย ความหมายในทางปฏิบัติคือ เมื่อจบภาคเรียน คะแนนของนักศึกษาในแต่ละซีแอลโอ จะถูกนำไปคำนวณ และรายงานการบรรลุพีแอลโอของหลักสูตร ในรายงานประกันคุณภาพ คะแนนของนักศึกษาจึงไม่ได้ใช้ตัดเกรดอย่างเดียว แต่เป็นหลักฐานคุณภาพของทั้งหลักสูตร ผู้ประเมินเอยูเอ็น คิวเอ จะดูตรงนี้ด้วยว่า สิ่งที่หลักสูตรสัญญาไว้ เกิดขึ้นจริงกับนักศึกษาหรือไม่"}, {"title": "แผนการเรียน 17 สัปดาห์", "section": "การเรียนการสอน", "text": "มาดูแผนการเรียนกัน ครึ่งแรกของภาคเรียน คือสัปดาห์ที่หนึ่งถึงเจ็ด เป็นพื้นฐานชีววิทยาและเทคนิค เริ่มจากโครงสร้างและหน้าที่ของเซลล์ การสืบพันธุ์และการเจริญ ระบบขนส่งในเซลล์ วิถีเมแทบอลิซึมซึ่งใช้สองสัปดาห์ แล้วต่อด้วยเทคนิคทางจุลชีววิทยา ที่มีแบบทดสอบย่อยครั้งที่หนึ่ง และเทคนิคทางชีวเคมี สัปดาห์ที่แปดสอบกลางภาค ครึ่งหลัง สัปดาห์ที่เก้าถึงสิบสอง เป็นพันธุวิศวกรรมเบื้องต้น และเทคโนโลยีชีวภาพของยีสต์ ซึ่งมีแบบทดสอบย่อยครั้งที่สอง สัปดาห์ที่สิบสามถึงสิบหก เราจะดูงานวิจัยยีสต์ด้านเกษตร สิ่งแวดล้อม การแพทย์ อาหารและเอนไซม์ พร้อมนำเสนอโครงงาน และสัปดาห์ที่สิบเจ็ดสอบปลายภาค ขอให้จดวันสอบและวันนำเสนอไว้ตั้งแต่วันนี้"}, {"title": "การเรียนแบบ Active Learning", "section": "การเรียนการสอน", "text": "ห้องเรียนนี้ นักศึกษาเป็นผู้ลงมือ ไม่ใช่แค่นั่งฟัง เราจะใช้กิจกรรมหลายแบบ ทิงค์ แพร์ แชร์ คือคิดคนเดียวก่อน จับคู่คุย แล้วแชร์กับทั้งห้อง คอนเซ็ปต์ แมปปิ้ง คือการสร้างแผนผังเชื่อมโยงอนุกรมวิธาน สรีรวิทยา และวัฏจักรชีวิตของยีสต์ แล้วให้เพื่อนช่วยตรวจ กรณีศึกษา คือการวิเคราะห์ปัญหาจริงจากอุตสาหกรรม การโต้วาที ฝึกให้โต้แย้งอย่างมีหลักฐาน เช่น ยีสต์ดัดแปลงพันธุกรรมคุ้มค่ากับความเสี่ยงหรือไม่ และงานสร้างสื่อดิจิทัล อย่างอินโฟกราฟิกหรือคลิปสั้น ทุกกิจกรรมจะมีผลป้อนกลับ ทั้งจากผู้สอนและจากเพื่อน เพื่อให้แก้ไขได้ก่อนส่งงานจริง กิจกรรมเหล่านี้คือการฝึกซีแอลโอ จึงขอให้เข้าร่วมเต็มที่"}, {"title": "โครงงานเบียร์และสารสกัดยีสต์", "section": "การเรียนการสอน", "text": "หัวใจของการฝึกซีแอลโอสาม คือโครงงานสองชิ้นที่ต่อเนื่องกัน โครงงานแรก นักศึกษาจะหมักเบียร์ โดยนำความรู้เรื่องเมแทบอลิซึม ปัจจัยการเจริญ และเทคโนโลยีการหมัก มาใช้กับกระบวนการผลิตจริง เมื่อหมักเสร็จ จะเหลือยีสต์จำนวนมากที่เรียกว่า สเปนท์ ยีสต์ ซึ่งในโรงเบียร์จริงคือของเหลือทิ้ง โครงงานที่สอง คือการเปลี่ยนยีสต์ส่วนนั้นให้เป็นสารสกัดยีสต์ ผลิตภัณฑ์มูลค่าเพิ่ม ตามแนวคิดเศรษฐกิจหมุนเวียน โครงงานและการนำเสนอรวมกันคิดเป็นสามสิบเปอร์เซ็นต์ของคะแนน นำเสนอในช่วงสัปดาห์ที่สิบสามถึงสิบหก แบบโปสเตอร์ดิจิทัลหรือนำเสนอออนไลน์ ขอให้เริ่มคิดตั้งแต่ตอนนี้ว่า อยากตั้งคำถามอะไรกับการหมักเบียร์ของกลุ่มเรา"}, {"title": "การวัดและประเมินผล", "section": "การวัดและประเมินผล", "text": "คะแนนเต็มของวิชานี้คือหนึ่งร้อยคะแนน แบ่งเป็นห้าส่วน แบบทดสอบย่อยครั้งที่หนึ่ง สิบเปอร์เซ็นต์ สอบในสัปดาห์ที่หก สิบข้อ วัดซีแอลโอหนึ่ง แบบทดสอบย่อยครั้งที่สอง สิบเปอร์เซ็นต์ สัปดาห์ที่สิบเอ็ดถึงสิบสอง วัดซีแอลโอสอง โครงงานและการนำเสนอ สามสิบเปอร์เซ็นต์ วัดซีแอลโอสาม สอบกลางภาค ยี่สิบเปอร์เซ็นต์ สัปดาห์ที่แปด สี่สิบข้อ วัดซีแอลโอหนึ่ง และสอบปลายภาค สามสิบเปอร์เซ็นต์ สัปดาห์ที่สิบเจ็ด สี่สิบข้อ วัดซีแอลโอสอง สังเกตว่าทุกการประเมินผูกกับซีแอลโอชัดเจน และคะแนนเก็บระหว่างภาค รวมกันถึงครึ่งหนึ่ง การทำงานสม่ำเสมอตลอดภาคเรียน จึงสำคัญพอ ๆ กับการสอบ"}, {"title": "การประเมินด้วยรูบริก", "section": "การวัดและประเมินผล", "text": "วิชานี้ประเมินตามเกณฑ์ หรือรูบริก ไม่ได้เทียบกับเพื่อน ทุกซีแอลโอมีเกณฑ์สามระดับ ต่ำกว่าที่คาดหวัง คือศูนย์ถึงหกสิบเอ็ดเปอร์เซ็นต์ ตรงตามที่คาดหวัง คือหกสิบสองถึงเจ็ดสิบเจ็ดเปอร์เซ็นต์ และสูงกว่าที่คาดหวัง คือเจ็ดสิบแปดเปอร์เซ็นต์ขึ้นไป รายละเอียดของรูบริกในแต่ละงาน จะประกาศให้ทราบก่อนเริ่มงานเสมอ ในระดับรายวิชา ถ้านักศึกษาอย่างน้อยแปดสิบเปอร์เซ็นต์ อยู่ในระดับตรงตามหรือสูงกว่าความคาดหวัง ถือว่ารายวิชาบรรลุซีแอลโอในระดับดีเยี่ยม แต่ถ้าต่ำกว่าหกสิบเปอร์เซ็นต์ ผู้สอนต้องปรับปรุงการสอนในรอบถัดไป นี่คือความรับผิดชอบร่วมกัน ระหว่างผู้สอนและผู้เรียน"}, {"title": "เกณฑ์การตัดเกรด", "section": "การวัดและประเมินผล", "text": "นี่คือเกณฑ์การตัดเกรด ได้เกรดเอ เมื่อได้แปดสิบหกเปอร์เซ็นต์ขึ้นไป เอลบ แปดสิบสองถึงแปดสิบห้า บีบวก เจ็ดสิบแปดถึงแปดสิบเอ็ด ไล่ลงมาทีละสี่เปอร์เซ็นต์ จนถึงดีลบ ที่สี่สิบหกถึงสี่สิบเก้าเปอร์เซ็นต์ และต่ำกว่าสี่สิบหกเปอร์เซ็นต์ คือเกรดเอฟ สิ่งที่อยากให้สังเกตคือ เกรดซี ที่หกสิบสองเปอร์เซ็นต์ ตรงกับจุดเริ่มต้นของระดับ ตรงตามที่คาดหวัง ในรูบริกพอดี เกรดกับผลลัพธ์การเรียนรู้จึงเล่าเรื่องเดียวกัน นักศึกษาสามารถหยุดวีดิทัศน์ตรงนี้ แล้วตั้งเป้าหมายเกรดของตัวเอง พร้อมคิดว่าต้องเก็บคะแนนส่วนไหนให้ได้เท่าไร"}, {"title": "ผลป้อนกลับ สิทธิ์ และความซื่อสัตย์", "section": "สิทธิ์และการพัฒนา", "text": "นักศึกษามีสิทธิ์ และมีความรับผิดชอบที่ควรรู้ สิทธิ์แรก คือได้รับผลป้อนกลับทันเวลา ทั้งระหว่างทำงาน จากเพื่อน และหลังการสอบ เพื่อนำไปแก้ไข สิทธิ์ที่สอง คือสอบถามหรือทักท้วงคะแนนได้ หากสงสัยในผลการประเมิน ให้ติดต่อผู้สอนเมื่อประกาศคะแนน ตามขั้นตอนและระเบียบของมหาวิทยาลัย ด้านความรับผิดชอบ ต้องอ้างอิงแหล่งข้อมูลทุกครั้ง ทั้งข้อความ ภาพ และข้อมูล งานที่คัดลอกโดยไม่อ้างอิง ถือว่าผิดจริยธรรมทางวิชาการ ซึ่งเป็นส่วนหนึ่งของซีแอลโอสามโดยตรง และในงานกลุ่ม ขอให้แบ่งหน้าที่ชัดเจน รับผิดชอบร่วมกัน และประเมินตนเองกับเพื่อนอย่างตรงไปตรงมา"}, {"title": "การปรับปรุงรายวิชาอย่างต่อเนื่อง", "section": "สิทธิ์และการพัฒนา", "text": "สุดท้ายของส่วนคุณภาพ เสียงของนักศึกษาทำให้วิชานี้ดีขึ้นทุกปี ขั้นแรก นักศึกษาให้ความเห็นผ่านแบบประเมินรายวิชา การประเมินผู้สอนในระบบทะเบียน และช่องทางที่ผู้สอนกำหนด ขั้นที่สอง คณะกรรมการทวนสอบ จะตรวจข้อสอบ งานที่มอบหมาย และการให้คะแนน ว่าสอดคล้องกับซีแอลโอและพีแอลโอหรือไม่ ขั้นที่สาม ผู้สอนนำผลทั้งหมดมาปรับเนื้อหา กิจกรรม และการประเมิน ในปีการศึกษาถัดไป แล้วบันทึกไว้ใน มคอ สาม ตามวงจรพีดีซีเอ สิ่งที่นักศึกษาเรียนในวันนี้ บางส่วนก็มาจากข้อเสนอแนะของรุ่นพี่ ดังนั้นขอให้ให้ความเห็นอย่างตรงไปตรงมา และสร้างสรรค์"}, {"title": "ก่อนเริ่มสัปดาห์ที่ 1", "section": "สิทธิ์และการพัฒนา", "text": "ก่อนพบกันในสัปดาห์แรก มีสี่อย่างที่อยากให้ทำ หนึ่ง เข้าระบบ เอสเอสอาร์ยู ดีแอลพี และติดตามประกาศของรายวิชา สอง หาตำราหลัก ชีววิทยาของยีสต์และการประยุกต์ใช้ทางเทคโนโลยีชีวภาพ ของ พงษ์นาถ ผ่องเจริญ สาม จัดตารางศึกษาด้วยตนเองให้ได้อย่างน้อยหกชั่วโมงต่อสัปดาห์ และสี่ เริ่มจับกลุ่มโครงงาน แล้วคิดคำถามที่อยากรู้เกี่ยวกับการหมักเบียร์ สัปดาห์หน้า เราจะเริ่มบทที่หนึ่ง โครงสร้างและหน้าที่ของเซลล์ยีสต์ ขอบคุณที่ตั้งใจฟังจนจบ แล้วพบกันในห้องเรียน", "video": "videos/s-16.mp4", "videoMode": "pip"}];
+const N = SLIDES.length;
+const pad = n => String(n).padStart(2,'0');
+const imgSrc = i => `slides/s-${pad(i+1)}.jpg`;
+const audioSrc = i => SLIDES[i].video || `audio/s-${pad(i+1)}.mp3`;
+const $ = id => document.getElementById(id);
+
+const store = {
+  get(k,d){try{const v=localStorage.getItem('ytori:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('ytori:'+k,JSON.stringify(v))}catch(e){}}
+};
+let cur = Math.min(Math.max(store.get('cur',0),0),N-1);
+const seen = new Set(store.get('seen',[]));
+let playing = false;
+let chunkIdx = 0;
+let chunks = [];
+let mode = 'audio';         // narrated mp3 files sit beside the page in audio/
+let thVoice = null;
+const aud = new Audio();
+const vid = document.getElementById('slideVid');
+let audio = aud;            // the element carrying this slide's narration: the mp3, or the slide's own video
+
+/* ---------- table of contents ---------- */
+function buildToc(){
+  const toc=$('toc'); let last='';
+  SLIDES.forEach((s,i)=>{
+    if(s.section!==last){const h=document.createElement('div');h.className='sec';h.textContent=s.section;toc.appendChild(h);last=s.section}
+    const b=document.createElement('button');b.id='toc-'+i;
+    b.innerHTML=`<span class="n">${pad(i+1)}</span><span></span><span class="ck"></span>`;
+    b.children[1].textContent=s.title;
+    b.onclick=()=>{go(i,playing);closeRail()};
+    toc.appendChild(b);
+  });
+}
+
+/* ---------- split Thai narration into speakable chunks (Chrome stops long utterances) ---------- */
+function chunkText(t){
+  const words=t.split(/\s+/);const out=[];let buf='';
+  for(const w of words){ if((buf+' '+w).length>150 && buf){out.push(buf);buf=w} else buf=buf?buf+' '+w:w }
+  if(buf)out.push(buf);return out;
+}
+
+function render(){
+  const s=SLIDES[cur];
+  $('slideImg').src=imgSrc(cur);
+  vid.pause(); vid.removeAttribute('src'); vid.load();
+  if(s.video){ vid.className=s.videoMode==='full'?'full':'pip'; vid.hidden=false; vid.src=s.video; audio=vid; }
+  else { vid.hidden=true; audio=aud; }
+  $('slideImg').style.visibility=(s.video&&s.videoMode==='full')?'hidden':'visible';
+  const cl=$('clipLink'); if(s.link){cl.href=s.link;$('clipTxt').textContent=s.linkLabel||'ดูคลิปประกอบ';cl.hidden=false} else cl.hidden=true;
+  $('slideImg').alt=`สไลด์ ${cur+1}: ${s.title}`;
+  $('slideTitle').textContent=s.title;
+  $('secName').textContent=s.section;
+  $('count').textContent=`${cur+1} / ${N}`;
+  $('prevBtn').disabled=cur===0; $('nextBtn').disabled=cur===N-1;
+  chunks=chunkText(s.text);
+  const tx=$('tx');tx.innerHTML='';
+  chunks.forEach((c,k)=>{const sp=document.createElement('span');sp.className='ch';sp.id='ch'+k;sp.textContent=c+' ';tx.appendChild(sp)});
+  document.querySelectorAll('.toc button').forEach(b=>b.removeAttribute('aria-current'));
+  const tb=$('toc-'+cur); if(tb){tb.setAttribute('aria-current','true');tb.scrollIntoView({block:'nearest'})}
+  if(cur+1<N){const pre=new Image();pre.src=imgSrc(cur+1)}
+  store.set('cur',cur);
+}
+function markSeen(i){
+  seen.add(i);store.set('seen',[...seen]);
+  const b=$('toc-'+i); if(b)b.classList.add('seen');
+  $('progbar').style.width=(seen.size/N*100)+'%';
+  $('progtxt').textContent=`ฟังแล้ว ${seen.size}/${N}`;
+}
+function highlight(k){
+  chunks.forEach((_,j)=>{const el=$('ch'+j);if(!el)return;el.classList.toggle('on',j===k);el.classList.toggle('done',j<k)});
+}
+
+/* ---------- playback ---------- */
+function setPlayUI(on){
+  playing=on;
+  $('playIco').innerHTML=on?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  $('playTxt').textContent=on?'หยุดชั่วคราว':(chunkIdx>0?'เล่นต่อ':'ฟังคำบรรยาย');
+}
+function stopAll(){
+  try{speechSynthesis.cancel()}catch(e){}
+  aud.pause(); vid.pause();
+}
+function speakFrom(k){
+  if(k>=chunks.length){onSlideDone();return}
+  chunkIdx=k;highlight(k);
+  const u=new SpeechSynthesisUtterance(chunks[k]);
+  u.lang='th-TH'; if(thVoice)u.voice=thVoice; u.rate=parseFloat($('rate').value);
+  const myCur=cur;
+  u.onend=()=>{ if(playing && myCur===cur) speakFrom(k+1) };
+  u.onerror=e=>{ if(e.error!=='interrupted'&&e.error!=='canceled'){setPlayUI(false)} };
+  speechSynthesis.speak(u);
+}
+function playAudioFile(){
+  if(audio===aud) audio.src=audioSrc(cur); else audio.currentTime=0;
+  audio.playbackRate=parseFloat($('rate').value);
+  highlight(-1);
+  audio.ontimeupdate=()=>{ if(!audio.duration)return; const k=Math.min(chunks.length-1,Math.floor(audio.currentTime/audio.duration*chunks.length)); highlight(k) };
+  audio.onended=onSlideDone;
+  audio.onerror=()=>{ setPlayUI(false); const n=$('voiceNote'); n.hidden=false; n.innerHTML='<b>ไฟล์เสียงของสไลด์นี้ยังไม่พร้อม</b> ระหว่างนี้อ่านคำบรรยายด้านล่างประกอบสไลด์ได้'; };
+  audio.play().catch(()=>setPlayUI(false));
+}
+function start(fromBeginning){
+  if(mode!=='audio'){ showNote('pending'); return }
+  stopAll(); setPlayUI(true);
+  if(mode==='audio'){ if(fromBeginning||audio.currentSrc.indexOf(audioSrc(cur))<0){playAudioFile()} else {audio.play()} }
+  else speakFrom(fromBeginning?0:chunkIdx);
+}
+function pause(){
+  if(mode==='audio')audio.pause(); else {try{speechSynthesis.cancel()}catch(e){}}
+  setPlayUI(false);
+}
+function onSlideDone(){
+  markSeen(cur); chunkIdx=0; highlight(chunks.length);
+  if(playing && $('auto').checked && cur<N-1){ setTimeout(()=>{ if(playing) go(cur+1,true) },700) }
+  else setPlayUI(false);
+}
+function go(i,keepPlaying){
+  if(i<0||i>=N)return;
+  stopAll(); cur=i; chunkIdx=0; render();
+  if(keepPlaying) start(true); else setPlayUI(false);
+}
+
+/* ---------- voice detection ---------- */
+function pickVoice(){
+  if(!('speechSynthesis' in window)){showNote('none');return}
+  const vs=speechSynthesis.getVoices(); if(!vs.length)return;
+  const th=vs.filter(v=>/^th/i.test(v.lang));
+  thVoice=th.find(v=>/natural|online|premwadee|niwat|achara/i.test(v.name))||th.find(v=>/google/i.test(v.name))||th[0]||null;
+  showNote(thVoice?'ok':'nothai');
+}
+function showNote(kind){
+  const n=$('voiceNote');
+  if(mode==='audio'){n.hidden=true;return}
+  n.hidden=false;
+  n.innerHTML='<b>ไฟล์เสียงบรรยายกำลังจัดเตรียม</b> ระหว่างนี้อ่านคำบรรยายด้านล่างประกอบสไลด์ได้';
+}
+async function detectAudio(){ $('voiceNote').hidden=true; }
+
+/* ---------- wiring ---------- */
+function openRail(){$('rail').classList.add('open');$('scrim').classList.add('open')}
+function closeRail(){$('rail').classList.remove('open');$('scrim').classList.remove('open')}
+$('menuBtn').onclick=openRail; $('scrim').onclick=closeRail;
+$('playBtn').onclick=()=>playing?pause():start(chunkIdx===0);
+$('replayBtn').onclick=()=>{chunkIdx=0;start(true)};
+$('prevBtn').onclick=$('tapPrev').onclick=()=>go(cur-1,playing);
+$('nextBtn').onclick=$('tapNext').onclick=()=>go(cur+1,playing);
+$('rate').onchange=()=>{store.set('rate',$('rate').value); if(mode==='audio')audio.playbackRate=parseFloat($('rate').value); else if(playing){start(false)}};
+$('auto').onchange=()=>store.set('auto',$('auto').checked);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('select,input,textarea'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(cur+1,playing)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1,playing)}
+  else if(e.key===' '){e.preventDefault();$('playBtn').click()}
+});
+$('rate').value=store.get('rate','1'); $('auto').checked=store.get('auto',true);
+
+buildToc(); render(); seen.forEach(i=>{const b=$('toc-'+i);if(b)b.classList.add('seen')});
+$('progbar').style.width=(seen.size/N*100)+'%'; $('progtxt').textContent=`ฟังแล้ว ${seen.size}/${N}`;
+detectAudio();
+</script>
+</body></html>
